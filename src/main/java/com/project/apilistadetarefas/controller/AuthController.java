@@ -64,4 +64,11 @@ public class AuthController implements Generic {
                 authService.refresh(request, ClientInfo.from(httpRequest))
         );
     }
+
+    @PostMapping("/logout")
+    @Operation(summary = "Encerrar sessão")
+    public ResponseEntity<Void> logout(@RequestBody @Valid RefreshTokenRequest request) {
+        authService.logout(request.getRefreshToken());
+        return ResponseEntity.noContent().build();
+    }
 }

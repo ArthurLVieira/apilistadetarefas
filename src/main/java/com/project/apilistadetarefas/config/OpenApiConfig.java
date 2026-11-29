@@ -15,7 +15,10 @@ import org.springframework.context.annotation.Configuration;
                 version = "v1",
                 description = "API REST para gerenciamento de tarefas, categorias, prioridades e usuários."
         ),
-        servers = @Server(url = "http://localhost:8080", description = "Ambiente local")
+        servers = {
+                @Server(url = "http://192.168.1.108:8080", description = "Rede local"),
+                @Server(url = "http://localhost:8080", description = "Ambiente local")
+        }
 )
 @SecurityScheme(
         name = "bearerAuth",

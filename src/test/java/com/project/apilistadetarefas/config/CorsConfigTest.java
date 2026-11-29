@@ -15,6 +15,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CorsConfigTest {
 
     @Test
+    void allowsLoopbackFrontendOrigin() {
+        CorsConfigurationSource source = new CorsConfig().corsConfigurationSource();
+        HttpServletRequest request = new MockHttpServletRequest("GET", "/api/tasks");
+        CorsConfiguration configuration = source.getCorsConfiguration(request);
+
+        assertEquals("http://127.0.0.1:5173",
+                configuration.checkOrigin("http://127.0.0.1:5173"));
+    }
+
+    @Test
     void allowsProductionOriginAndApiPreflightHeaders() {
         CorsConfigurationSource source = new CorsConfig().corsConfigurationSource();
         HttpServletRequest request = new MockHttpServletRequest("OPTIONS", "/actuator/health");
