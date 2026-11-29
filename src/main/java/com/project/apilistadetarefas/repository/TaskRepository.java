@@ -22,9 +22,32 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             join fetch t.priority
             left join fetch t.category
         where t.user = :user
+            and (:title = '' or lower(t.title) like lower(concat('%', :title, '%')))
+            and (:completed is null or t.completed = :completed)
         order by t.completed ASC, t.position ASC
     """)
-    List<Task> findAllByUserWithRelations(@Param("user") User user);
+    List<Task> searchByUserWithRelations(
+            @Param("user") User user,
+            @Param("title") String title,
+            @Param("completed") Boolean completed
+    );
+
+    @Query("""
+        select t from Task t
+            join fetch t.priority
+            left join fetch t.category
+        where t.user = :user
+            and t.category.id in :categoryIds
+            and (:title = '' or lower(t.title) like lower(concat('%', :title, '%')))
+            and (:completed is null or t.completed = :completed)
+        order by t.completed ASC, t.position ASC
+    """)
+    List<Task> searchByUserAndCategoryIdInWithRelations(
+            @Param("user") User user,
+            @Param("categoryIds") List<Long> categoryIds,
+            @Param("title") String title,
+            @Param("completed") Boolean completed
+    );
 
     @Query("""
         select t from Task t
@@ -61,29 +84,4 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     @Query("update Task t set t.category = null where t.category = :category")
     void clearCategory(@Param("category") Category category);
 
-    @Query("""
-        select t from Task t
-            join fetch t.priority
-            left join fetch t.category
-        where t.user = :user
-            and t.completed = :completed
-        order by t.position asc
-    """)
-    List<Task> findByUserAndCompletedWithRelations(
-            @Param("user")User user,
-            @Param("completed") boolean completed
-    );
-
-    @Query("""
-        select t from Task t
-            join fetch t.priority
-            join fetch t.category
-        where t.user = :user
-            and t.category.id in :categoryIds
-        order by t.completed ASC, t.position ASC
-    """)
-    List<Task> findByUserAndCategoryIdInWithRelations(
-            @Param("user") User user,
-            @Param("categoryIds") List<Long> categoryIds
-    );
 }

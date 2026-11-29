@@ -58,20 +58,12 @@ public class TaskService {
     }
 
     @Transactional(readOnly = true)
-    public List<TaskResponse> findAll(Boolean completed) {
-        List<Task> tasks = (completed == null)
-                ? taskRepository.findAllByUserWithRelations(currentUser.getUser())
-                : taskRepository.findByUserAndCompletedWithRelations(currentUser.getUser(), completed);
-
-        return tasks.stream().map(taskMapper::toResponse).collect(Collectors.toList());
-    }
-
-    @Transactional(readOnly = true)
-    public List<TaskResponse> findByCategories(List<Long> categoryIds) {
-        if (categoryIds.isEmpty()) return List.of();
-
-        List<Task> tasks = taskRepository.findByUserAndCategoryIdInWithRelations(
-                currentUser.getUser(), categoryIds);
+    public List<TaskResponse> search(List<Long> categoryIds, String title, Boolean completed) {
+        String normalizedTitle = title == null ? "" : title.trim();
+        List<Task> tasks = (categoryIds == null || categoryIds.isEmpty())
+                ? taskRepository.searchByUserWithRelations(currentUser.getUser(), normalizedTitle, completed)
+                : taskRepository.searchByUserAndCategoryIdInWithRelations(
+                        currentUser.getUser(), categoryIds, normalizedTitle, completed);
 
         return tasks.stream().map(taskMapper::toResponse).collect(Collectors.toList());
     }

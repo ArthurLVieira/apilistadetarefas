@@ -7,10 +7,6 @@ import com.project.apilistadetarefas.dto.request.TaskRequest;
 import com.project.apilistadetarefas.dto.response.TaskResponse;
 import com.project.apilistadetarefas.service.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -36,33 +32,16 @@ public class TaskController implements Generic {
     }
 
     @GetMapping
-    @Operation(summary = "Listar tarefas")
-    public ResponseEntity<List<TaskResponse>> findAll(
-            @RequestParam(required = false) Boolean complet
-    ) {
-        List<TaskResponse> entities = taskService.findAll(complet);
-
-        return ResponseEntity.ok(entities);
-    }
-
-    @PostMapping("/categories")
     @Operation(
-            summary = "Buscar tarefas por categorias",
-            description = "Busca as tarefas do usuário autenticado associadas a qualquer uma das categorias informadas.",
-            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                    description = "Lista de IDs das categorias para filtrar as tarefas.",
-                    required = true,
-                    content = @Content(
-                            mediaType = "application/json",
-                            array = @ArraySchema(schema = @Schema(type = "integer", format = "int64")),
-                            examples = @ExampleObject(value = "[1, 2]")
-                    )
-            )
+            summary = "Buscar tarefas",
+            description = "Busca tarefas por título, categorias e status de conclusão. Filtros omitidos ou vazios não restringem os resultados."
     )
-    public ResponseEntity<List<TaskResponse>> findByCategories(
-            @RequestBody List<Long> categoryIds
+    public ResponseEntity<List<TaskResponse>> search(
+            @RequestParam(required = false) List<Long> categoryIds,
+            @RequestParam(required = false) String title,
+            @RequestParam(name = "complet", required = false) Boolean completed
     ) {
-        return ResponseEntity.ok(taskService.findByCategories(categoryIds));
+        return ResponseEntity.ok(taskService.search(categoryIds, title, completed));
     }
 
     @PostMapping

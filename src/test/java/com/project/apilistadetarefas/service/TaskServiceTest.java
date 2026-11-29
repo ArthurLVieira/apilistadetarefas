@@ -12,8 +12,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class TaskServiceTest {
@@ -38,24 +38,25 @@ class TaskServiceTest {
     }
 
     @Test
-    void findByCategoriesUsesCategoryIdsAndCurrentUser() {
+    void searchUsesCategoryIdsTitleCompletionAndCurrentUser() {
         when(currentUser.getUser()).thenReturn(user);
-        when(taskRepository.findByUserAndCategoryIdInWithRelations(user, List.of(1L, 2L, 3L)))
+        when(taskRepository.searchByUserAndCategoryIdInWithRelations(
+                user, List.of(1L, 2L, 3L), "planejar", true))
                 .thenReturn(List.of());
 
-        assertEquals(List.of(), taskService.findByCategories(List.of(
-                1L,
-                2L,
-                3L
-        )));
+        assertEquals(List.of(), taskService.search(List.of(1L, 2L, 3L), " planejar ", true));
 
-        verify(taskRepository).findByUserAndCategoryIdInWithRelations(user, List.of(1L, 2L, 3L));
+        verify(taskRepository).searchByUserAndCategoryIdInWithRelations(
+                user, List.of(1L, 2L, 3L), "planejar", true);
     }
 
     @Test
-    void findByCategoriesReturnsEmptyWhenCategoryIdsAreEmpty() {
-        assertEquals(List.of(), taskService.findByCategories(List.of()));
+    void searchWithoutCategoriesOrTitlePassesEmptyTitleToUnfilteredTaskQuery() {
+        when(currentUser.getUser()).thenReturn(user);
 
-        verifyNoInteractions(taskRepository, currentUser);
+        assertEquals(List.of(), taskService.search(List.of(), "  ", null));
+        assertEquals(List.of(), taskService.search(null, null, null));
+
+        verify(taskRepository, times(2)).searchByUserWithRelations(user, "", null);
     }
 }

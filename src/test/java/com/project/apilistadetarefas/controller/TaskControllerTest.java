@@ -7,13 +7,12 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup;
 
@@ -49,14 +48,15 @@ class TaskControllerTest {
     }
 
     @Test
-    void findByCategoriesReceivesCategoryIdsFromJsonBody() throws Exception {
-        when(taskService.findByCategories(anyList())).thenReturn(List.of());
+    void searchReceivesCategoryIdsTitleAndCompletionAsQueryParameters() throws Exception {
+        when(taskService.search(List.of(1L, 2L), "planejar", true)).thenReturn(List.of());
 
-        mockMvc.perform(post("/api/tasks/categories")
-                        .contentType(APPLICATION_JSON)
-                        .content("[1, 2]"))
+        mockMvc.perform(get("/api/tasks")
+                        .param("categoryIds", "1", "2")
+                        .param("title", "planejar")
+                        .param("complet", "true"))
                 .andExpect(status().isOk());
 
-        verify(taskService).findByCategories(List.of(1L, 2L));
+        verify(taskService).search(List.of(1L, 2L), "planejar", true);
     }
 }
