@@ -11,7 +11,6 @@ import com.project.apilistadetarefas.exception.exceptions.BusinessException;
 import com.project.apilistadetarefas.mapper.TaskMapper;
 import com.project.apilistadetarefas.repository.CategoryRepository;
 import com.project.apilistadetarefas.repository.TaskRepository;
-import com.project.apilistadetarefas.repository.UserRepository;
 import com.project.apilistadetarefas.security.utils.CurrentUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -63,6 +62,16 @@ public class TaskService {
         List<Task> tasks = (completed == null)
                 ? taskRepository.findAllByUserWithRelations(currentUser.getUser())
                 : taskRepository.findByUserAndCompletedWithRelations(currentUser.getUser(), completed);
+
+        return tasks.stream().map(taskMapper::toResponse).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<TaskResponse> findByCategories(List<Long> categoryIds) {
+        if (categoryIds.isEmpty()) return List.of();
+
+        List<Task> tasks = taskRepository.findByUserAndCategoryIdInWithRelations(
+                currentUser.getUser(), categoryIds);
 
         return tasks.stream().map(taskMapper::toResponse).collect(Collectors.toList());
     }

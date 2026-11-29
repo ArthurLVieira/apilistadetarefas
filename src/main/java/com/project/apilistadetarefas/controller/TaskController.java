@@ -7,6 +7,10 @@ import com.project.apilistadetarefas.dto.request.TaskRequest;
 import com.project.apilistadetarefas.dto.response.TaskResponse;
 import com.project.apilistadetarefas.service.TaskService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -39,6 +43,26 @@ public class TaskController implements Generic {
         List<TaskResponse> entities = taskService.findAll(complet);
 
         return ResponseEntity.ok(entities);
+    }
+
+    @PostMapping("/categories")
+    @Operation(
+            summary = "Buscar tarefas por categorias",
+            description = "Busca as tarefas do usuário autenticado associadas a qualquer uma das categorias informadas.",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    description = "Lista de IDs das categorias para filtrar as tarefas.",
+                    required = true,
+                    content = @Content(
+                            mediaType = "application/json",
+                            array = @ArraySchema(schema = @Schema(type = "integer", format = "int64")),
+                            examples = @ExampleObject(value = "[1, 2]")
+                    )
+            )
+    )
+    public ResponseEntity<List<TaskResponse>> findByCategories(
+            @RequestBody List<Long> categoryIds
+    ) {
+        return ResponseEntity.ok(taskService.findByCategories(categoryIds));
     }
 
     @PostMapping

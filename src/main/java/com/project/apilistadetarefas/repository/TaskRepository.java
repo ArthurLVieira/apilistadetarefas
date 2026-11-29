@@ -73,4 +73,17 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
             @Param("user")User user,
             @Param("completed") boolean completed
     );
+
+    @Query("""
+        select t from Task t
+            join fetch t.priority
+            join fetch t.category
+        where t.user = :user
+            and t.category.id in :categoryIds
+        order by t.completed ASC, t.position ASC
+    """)
+    List<Task> findByUserAndCategoryIdInWithRelations(
+            @Param("user") User user,
+            @Param("categoryIds") List<Long> categoryIds
+    );
 }
