@@ -3,10 +3,14 @@ package com.project.apilistadetarefas.mapper;
 import com.project.apilistadetarefas.dto.response.TaskResponse;
 import com.project.apilistadetarefas.entity.Category;
 import com.project.apilistadetarefas.entity.Priority;
+import com.project.apilistadetarefas.entity.Tag;
 import com.project.apilistadetarefas.entity.Task;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Set;
 
 @Component
 public class TaskMapper {
@@ -31,6 +35,7 @@ public class TaskMapper {
                 task.getDueDate(),
                 toPriority(task.getPriority()),
                 toCategory(task.getCategory()),
+                toTags(task.getTags()),
                 task.getPosition(),
                 overdue,
                 dueToday,
@@ -57,5 +62,13 @@ public class TaskMapper {
                 category.getName(),
                 category.getColor()
         );
+    }
+
+    private List<TaskResponse.TagSummary> toTags(Set<Tag> tags) {
+        if (tags == null) return List.of();
+        return tags.stream()
+                .sorted(Comparator.comparing(Tag::getName, String.CASE_INSENSITIVE_ORDER))
+                .map(tag -> new TaskResponse.TagSummary(tag.getId(), tag.getName(), tag.getColor()))
+                .toList();
     }
 }

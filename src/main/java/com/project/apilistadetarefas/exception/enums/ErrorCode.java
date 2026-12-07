@@ -18,10 +18,16 @@ public enum ErrorCode {
     CATEGORY_NAME_ALREADY_EXISTS("CAT-003", "Categoria com mesmo nome já cadastrada no base de dados"),
     CATEGORY_LIMIT_REACHED("CAT-004", "Você atingiu o limite de categorias."),
     CATEGORY_COLOR_ALREADY_EXISTS("CAT-005", "Cor já utilizada por outra categoria deste usuário."),
+    TAG_NOT_FOUND("TAG-001", "Tag não encontrada."),
+    TAG_ALREADY_EXISTS("TAG-002", "Tag com mesmo nome já cadastrada para este usuário."),
+    TAG_COLOR_ALREADY_EXISTS("TAG-003", "Cor já utilizada por outra tag deste usuário."),
+    SUBTASK_NOT_FOUND("SUB-001", "Subtarefa não encontrada."),
+    SUBTASK_INVALID_ORDER("SUB-002", "A ordenação das subtarefas contém IDs duplicados."),
+    TASK_HAS_INCOMPLETE_SUBTASKS("SUB-003", "Conclua todas as subtarefas antes de concluir a tarefa."),
     TOKEN_INVALID("TKN-001", "Refresh token invalido"),
     TOKEN_INVALID_SESSION("TKN-002", "Sessão inválida. Faça login novamente."),
     PRIORITY_NOT_FOUNT("PRY-001", "Prioridade não encontrada"),
-    TASK_NOT_FOUND("TSK-001", "Task não encontrada."),;
+    TASK_NOT_FOUND("TSK-001", "Task não encontrada.");
 
     private final String code;
     private final String message;

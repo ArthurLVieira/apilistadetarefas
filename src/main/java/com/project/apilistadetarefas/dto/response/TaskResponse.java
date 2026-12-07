@@ -4,6 +4,7 @@ import com.project.apilistadetarefas.entity.enums.PriorityEnum;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record TaskResponse (
         Long id,
@@ -14,6 +15,7 @@ public record TaskResponse (
         LocalDateTime dueDate,
         PrioritySummary priority,
         CategorySummary category,
+        List<TagSummary> tags,
         int position,
 
         /* estados derivados (não persistidos) */
@@ -27,4 +29,5 @@ public record TaskResponse (
 ) {
     public record PrioritySummary(Long id, PriorityEnum priority, String color) {}
     public record CategorySummary(Long id, String name, String color) {}
+    public record TagSummary(Long id, String name, String color) {}
 }

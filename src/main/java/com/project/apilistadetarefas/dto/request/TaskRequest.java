@@ -1,9 +1,12 @@
 package com.project.apilistadetarefas.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 public record TaskRequest (
     @NotBlank(message = "Título é obrigatório")
@@ -13,5 +16,6 @@ public record TaskRequest (
     String description,
     LocalDateTime dueDate,
     Long priorityId,
-    Long categoryId
+    Long categoryId,
+    List<@NotNull @Positive Long> tagIds
 ) {}

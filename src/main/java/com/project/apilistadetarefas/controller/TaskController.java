@@ -34,20 +34,21 @@ public class TaskController implements Generic {
     @GetMapping
     @Operation(
             summary = "Buscar tarefas",
-            description = "Busca tarefas por título, categorias e status de conclusão. Filtros omitidos ou vazios não restringem os resultados."
+            description = "Busca tarefas por título, categorias, tags e status de conclusão. Filtros omitidos ou vazios não restringem os resultados."
     )
     public ResponseEntity<List<TaskResponse>> search(
             @RequestParam(required = false) List<Long> categoryIds,
+            @RequestParam(required = false) List<Long> tagIds,
             @RequestParam(required = false) String title,
             @RequestParam(name = "complet", required = false) Boolean completed
     ) {
-        return ResponseEntity.ok(taskService.search(categoryIds, title, completed));
+        return ResponseEntity.ok(taskService.search(categoryIds, tagIds, title, completed));
     }
 
     @PostMapping
     @Operation(summary = "Criar tarefa")
     public ResponseEntity<TaskResponse> insert(
-            @RequestBody TaskRequest taskRequest
+            @Valid @RequestBody TaskRequest taskRequest
     ) {
         TaskResponse entity = taskService.insert(taskRequest);
 
@@ -58,7 +59,7 @@ public class TaskController implements Generic {
     @Operation(summary = "Atualizar tarefa")
     public ResponseEntity<TaskResponse> update(
             @PathVariable Long id,
-            @RequestBody TaskRequest taskRequest
+            @Valid @RequestBody TaskRequest taskRequest
     ) {
         TaskResponse entity = taskService.update(id, taskRequest);
 

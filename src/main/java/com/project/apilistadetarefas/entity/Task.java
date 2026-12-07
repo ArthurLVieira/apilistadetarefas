@@ -10,6 +10,8 @@ import java.io.Serial;
 import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Entity
 @Table(
@@ -64,6 +66,22 @@ public class Task implements Serializable {
     @JoinColumn(name = "category_id",
             foreignKey = @ForeignKey(name = "fk_task_category"))
     private Category category;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "task_tag",
+            schema = "public",
+            joinColumns = @JoinColumn(name = "task_id", nullable = false,
+                    foreignKey = @ForeignKey(name = "fk_task_tag_task")),
+            inverseJoinColumns = @JoinColumn(name = "tag_id", nullable = false,
+                    foreignKey = @ForeignKey(name = "fk_task_tag_tag"))
+    )
+    @Builder.Default
+    private Set<Tag> tags = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "task", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private Set<Subtask> subtasks = new LinkedHashSet<>();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false,

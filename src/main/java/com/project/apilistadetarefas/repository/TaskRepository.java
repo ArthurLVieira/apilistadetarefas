@@ -18,33 +18,27 @@ public interface TaskRepository extends JpaRepository<Task, Long> {
     Optional<Task> findByIdAndUser(Long id, User user);
 
     @Query("""
-        select t from Task t
+        select distinct t from Task t
             join fetch t.priority
             left join fetch t.category
+            left join fetch t.tags
         where t.user = :user
+            and (:filterByCategories = false or t.category.id in :categoryIds)
+            and (:filterByTags = false or exists (
+                select taggedTask.id from Task taggedTask
+                    join taggedTask.tags matchedTag
+                where taggedTask = t and matchedTag.id in :tagIds
+            ))
             and (:title = '' or lower(t.title) like lower(concat('%', :title, '%')))
             and (:completed is null or t.completed = :completed)
         order by t.completed ASC, t.position ASC
     """)
-    List<Task> searchByUserWithRelations(
-            @Param("user") User user,
-            @Param("title") String title,
-            @Param("completed") Boolean completed
-    );
-
-    @Query("""
-        select t from Task t
-            join fetch t.priority
-            left join fetch t.category
-        where t.user = :user
-            and t.category.id in :categoryIds
-            and (:title = '' or lower(t.title) like lower(concat('%', :title, '%')))
-            and (:completed is null or t.completed = :completed)
-        order by t.completed ASC, t.position ASC
-    """)
-    List<Task> searchByUserAndCategoryIdInWithRelations(
+    List<Task> searchByUserWithFiltersWithRelations(
             @Param("user") User user,
             @Param("categoryIds") List<Long> categoryIds,
+            @Param("filterByCategories") boolean filterByCategories,
+            @Param("tagIds") List<Long> tagIds,
+            @Param("filterByTags") boolean filterByTags,
             @Param("title") String title,
             @Param("completed") Boolean completed
     );

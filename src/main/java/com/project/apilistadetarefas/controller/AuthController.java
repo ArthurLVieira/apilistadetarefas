@@ -27,7 +27,7 @@ import java.util.UUID;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@Tag(name = "Autenticação", description = "Cadastro, autenticação e renovação de tokens.")
+@Tag(name = "Autenticação", description = "Cadastro, autenticação, renovação de tokens e encerramento de sessões.")
 public class AuthController implements Generic {
 
     private final AuthService authService;
